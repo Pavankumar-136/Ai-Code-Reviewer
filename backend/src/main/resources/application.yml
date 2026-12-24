@@ -1,0 +1,54 @@
+spring:
+  config:
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  application:
+    name: standalone-ai-code-reviewer
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/code_reviewer}
+      auto-index-creation: true
+  jackson:
+    default-property-inclusion: non_null
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  max-http-request-header-size: 16KB
+  error:
+    include-message: never
+    include-binding-errors: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+app:
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+  jwt:
+    secret: ${JWT_SECRET:local-development-secret-change-this-32-bytes-minimum}
+    access-ttl-minutes: ${JWT_ACCESS_TTL_MINUTES:15}
+    refresh-ttl-days: ${JWT_REFRESH_TTL_DAYS:14}
+  review:
+    max-code-chars: ${REVIEW_MAX_CODE_CHARS:20000}
+    max-history-page-size: ${REVIEW_MAX_PAGE_SIZE:50}
+    max-reviews-per-hour: ${REVIEW_RATE_LIMIT:10}
+    processing-threads: ${REVIEW_PROCESSING_THREADS:4}
+  security:
+    secure-cookies: ${SECURE_COOKIES:false}
+  ai:
+    provider: ${AI_PROVIDER:mock}
+    gemini-api-key: ${GEMINI_API_KEY:}
+    model: ${AI_MODEL:gemini-2.5-flash}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:45}
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId}]"
+  level:
+    root: INFO
+    com.pavan.codereviewer: INFO
